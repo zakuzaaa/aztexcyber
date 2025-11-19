@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aztex | Живое Интернет-Кафе</title>
+    <!-- Использование шрифта Inter для современного дизайна -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /*
+         * Глобальные CSS-переменные для управления цветом и настроением
+         * ----------------------------------------------------------------
+         * Эти переменные меняются JavaScript'ом при смене времени суток/настроения.
+         */
+        :root {
+            /* Базовые цвета (будут переопределены темами) */
+            --color-bg: #F7F4EB; /* Светлый фон по умолчанию (Утро) */
+            --color-text: #3D3A30; /* Темный текст */
+            --color-accent: #5D8C8A; /* Акцентный цвет (Мятный) */
+            --color-secondary: #C8E0C4; /* Вторичный цвет */
+            --color-shadow: rgba(0, 0, 0, 0.15); /* Цвет тени */
+            --font-family: 'Inter', sans-serif;
+            --transition-speed: 0.8s; /* Скорость перехода для "Умиротворённый" */
+            --pulse-duration: 8s; /* Длительность анимации "дыхания" */
+            --glow-filter: drop-shadow(0 0 4px var(--color-accent)); /* Неоновое свечение */
+        }
+
+        /* ----------------------------------
+         * ТЕМЫ ПО ВРЕМЕНИ СУТОК (Time-Based Themes)
+         * ---------------------------------- */
+
+        /* Тема: УТРО (06:00 - 11:59) - Лёгкость и свежесть */
+        .theme-morning {
+            --color-bg: #F7F4EB;
+            --color-text: #3D3A30;
+            --color-accent: #5D8C8A; /* Мята */
+            --color-secondary: #C8E0C4;
+            --color-shadow: rgba(0, 0, 0, 0.15);
+        }
+
+        /* Тема: ДЕНЬ (12:00 - 17:59) - Яркость и активность */
+        .theme-day {
+            --color-bg: #FFFFFF;
+            --color-text: #1A1A1A;
+            --color-accent: #E74C3C; /* Ярко-Красный */
+            --color-secondary: #F1C40F;
+            --color-shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        /* Тема: ВЕЧЕР (18:00 - 21:59) - Тепло и спокойствие */
+        .theme-evening {
+            --color-bg: #3C3F54;
+            --color-text: #E0E0E0;
+            --color-accent: #F39C12; /* Мягкий Оранжевый */
+            --color-secondary: #5D6D7E;
+            --color-shadow: rgba(0, 0, 0, 0.5);
+        }
+
+        /* Тема: НОЧЬ (22:00 - 05:59) - Тёмный фон и неон */
+        .theme-night {
+            --color-bg: #1A1A2E;
+            --color-text: #00FFFF; /* Неоновый Голубой */
+            --color-accent: #FF00FF; /* Неоновый Пурпурный */
+            --color-secondary: #4A004A;
+            --color-shadow: rgba(255, 255, 255, 0.1);
+            --glow-filter: drop-shadow(0 0 8px var(--color-accent)) drop-shadow(0 0 2px var(--color-text));
+        }
+
+        /* ----------------------------------
+         * ТЕМЫ ПО НАСТРОЕНИЮ (Mood-Based Themes)
+         * ---------------------------------- */
+
+        /* Настроение: УМИРОТВОРЁННЫЙ - Пастель, плавность */
+        .mood-peaceful {
+            --transition-speed: 1.5s;
+            --font-style: italic;
+            animation-name: pulse-bg;
+            animation-duration: var(--pulse-duration);
+            animation-iteration-count: infinite;
+            animation-timing-function: ease-in-out;
+            animation-direction: alternate;
+        }
+
+        /* Настроение: ЭНЕРГИЧНЫЙ - Насыщенность, скорость */
+        .mood-energetic {
+            --transition-speed: 0.3s;
+            --font-style: normal;
+            --color-accent: #FF5733; /* Яркий, агрессивный акцент */
+            --color-shadow: rgba(255, 87, 51, 0.6);
+        }
+
+        /* Настроение: ЗАГАДОЧНЫЙ - Глубокие цвета, свечение */
+        .mood-mysterious {
+            --transition-speed: 0.6s;
+            --font-style: normal;
+            --color-text-shadow: 0 0 5px var(--color-text), 0 0 10px var(--color-accent);
+            --color-bg: #0C1217;
+            --color-accent: #00FFC0;
+        }
+
+        /* ----------------------------------
+         * ОБЩИЕ СТИЛИ (General Styles)
+         * ---------------------------------- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden; /* Предотвращаем горизонтальную прокрутку, если элементы не влезают */
+        }
+
+        /* Стили для тела документа в зависимости от настроения */
+        body.mood-peaceful { font-weight: 300; }
+        body.mood-energetic { font-weight: 700; }
+        body.mood-mysterious { text-shadow: var(--color-text-shadow, none); }
+
+        h1, h2, h3 {
+            font-weight: 800;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+            color: var(--color-accent);
+            filter: var(--glow-filter-h, none); /* Применяется для ночных/загадочных тем */
+            transition: color var(--transition-speed), filter var(--transition-speed);
+        }
+
+        /* Элементы управления (кнопки, ссылки) */
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            margin-top: 1rem;
+            border-radius: 8px;
+            background-color: var(--color-accent);
+            color: var(--color-bg);
+            text-decoration: none;
+            font-weight: 600;
+            border: 2px solid var(--color-accent);
+            cursor: pointer;
+            transition: background-color var(--transition-speed), color var(--transition-speed), transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 10px var(--color-shadow);
+            flex-shrink: 0; /* Добавлено: предотвращает сжатие кнопок */
+        }
+
+        .btn:hover, .btn:focus {
+            background-color: var(--color-bg);
+            color: var(--color-accent);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px var(--color-shadow);
+            outline: none;
+        }
+
+        /* Стили для кнопки Gemini */
+        .btn-gemini {
+            background-color: var(--color-secondary);
+            color: var(--color-accent);
+            border: 2px solid var(--color-accent);
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .btn-gemini:hover {
+            background-color: var(--color-accent);
+            color: var(--color-bg);
+        }
+
+        /* Анимация для "Энергичный" */
+        .mood-energetic .btn:hover {
+            animation: bounce 0.4s 3;
+        }
+
+        /* Индикатор загрузки AI */
+        .loading-indicator {
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            border: 2px solid rgba(0,0,0,.3);
+            border-radius: 50%;
+            border-top-color: var(--color-accent);
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 5px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Стили для контейнера ответа AI */
+        .ai-response-container {
+            margin-top: 15px;
+            font-size: 0.95rem;
+            min-height: 20px;
+            color: var(--color-text);
+            font-weight: 500;
+            text-align: left;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--color-accent);
+            background-color: rgba(0, 0, 0, 0.05);
+            transition: all var(--transition-speed);
+        }
+        .ai-response-container h4 {
+            font-size: 1rem;
+            color: var(--color-accent);
+            margin-bottom: 5px;
+        }
+
+        /* ----------------------------------
+         * АДАПТИВНАЯ СЕТКА (CSS Grid & Flexbox)
+         * ---------------------------------- */
+
+        .container {
+            grid-template-columns: 1fr; /* Одна колонка по умолчанию (Mobile) */
+            grid-template-rows: auto 1fr auto;
+            min-height: 100vh;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            gap: 2rem;
+        }
+
+        header { grid-area: header; padding: 1.5rem 0; }
+        main { grid-area: main; }
+        footer { grid-area: footer; padding: 1.5rem 0; }
+
+        /* ИЗМЕНЕНИЕ ДЛЯ ВЫРАВНИВАНИЯ:
+           Установил flex-wrap: nowrap, чтобы заставить логотип и навигацию стоять в одну линию. */
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: nowrap; /* Важное изменение: запрещает перенос на мобильных */
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 900;
+            text-decoration: none;
+            color: var(--color-accent);
+            filter: var(--glow-filter, none);
+            transition: color var(--transition-speed), filter var(--transition-speed);
+            flex-shrink: 0; /* Гарантируем, что логотип не будет сжиматься */
+        }
+        .logo:hover {
+             filter: drop-shadow(0 0 10px var(--color-accent));
+        }
+
+        /* Навигация */
+        nav {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            flex-wrap: wrap; /* Разрешаем переключателям ВНУТРИ навигации переноситься */
+            margin-top: 0; /* Удаляем мобильный отступ, чтобы стояли на одной линии */
+            min-width: 0; /* Помогает в адаптивности Flex-элементам */
+        }
+
+        section {
+            padding: 3rem 0;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--color-secondary);
+        }
+        section:last-of-type { border-bottom: none; }
+
+        /* Секция Услуг/Меню - Flexbox для карточек */
+        .services-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .service-card {
+            flex: 1 1 300px; /* Адаптивный размер карточки */
+            background-color: var(--color-secondary);
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 10px var(--color-shadow);
+            transition: all var(--transition-speed);
+        }
+
+        .service-card i {
+            font-size: 2rem;
+            color: var(--color-accent);
+            margin-bottom: 1rem;
+            transition: color var(--transition-speed), transform 0.3s;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px var(--color-shadow);
+        }
+
+        .service-card:hover i {
+            transform: scale(1.1);
+        }
+
+        /* Стили для секции Тарифов */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 2rem;
+        }
+
+        .price-card {
+            background-color: var(--color-bg);
+            border: 3px solid var(--color-accent);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 8px 20px var(--color-shadow);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .price-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px var(--color-accent);
+        }
+
+        .price-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--color-accent);
+            filter: var(--glow-filter, none);
+        }
+
+        .price-card ul {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+            margin-top: 15px;
+        }
+
+        .price-card li {
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--color-secondary);
+            display: flex;
+            justify-content: space-between;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .price-card li:last-child {
+            border-bottom: none;
+        }
+
+        .price-card .price-value {
+            font-weight: 700;
+            color: var(--color-accent);
+        }
+        
+        /* ----------------------------------
+         * СТИЛИ ДЛЯ ПЕРЕКЛЮЧАТЕЛЕЙ (Switches) - Интерактивность
+         * ---------------------------------- */
+
+        .theme-control {
+            display: flex;
+            gap: 10px;
+            border: 1px solid var(--color-secondary);
+            border-radius: 8px;
+            padding: 5px;
+            background-color: var(--color-secondary);
+            box-shadow: 0 2px 5px var(--color-shadow);
+            flex-shrink: 0; /* Гарантируем, что блоки переключателей не сжимаются */
+        }
+
+        .theme-control button {
+            background: none;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: var(--color-text);
+            font-size: 0.8rem;
+            transition: all var(--transition-speed), background-color 0.2s;
+            font-weight: 500;
+            min-width: 0;
+        }
+
+        .theme-control button.active {
+            background-color: var(--color-accent);
+            color: var(--color-bg);
+            box-shadow: 0 2px 5px var(--color-shadow);
+        }
+
+        /* ----------------------------------
+         * МЕДИА-ЗАПРОСЫ (Adaptivity)
+         * ---------------------------------- */
+
+        /* Удаляем ненужные медиа-запросы, так как nowrap теперь по умолчанию */
+        /* На очень маленьких экранах (менее 500px) могут возникнуть горизонтальные полосы прокрутки, 
+           но это обеспечит их нахождение на одной линии, как вы и просили. */
+
+        /* ----------------------------------
+         * KEYFRAMES И АНИМАЦИИ
+         * ---------------------------------- */
+
+        /* Анимация "Дыхание" для "Умиротворённый" */
+        @keyframes pulse-bg {
+            0% { background-color: var(--color-bg); }
+            100% { background-color: var(--color-secondary); }
+        }
+
+        /* Анимация "Отскок" для "Энергичный" */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Анимация "Неоновое мерцание" для Ночи/Загадочный */
+        .theme-night h1, .mood-mysterious h1 {
+            animation: neon-blink 1.5s infinite alternate;
+        }
+
+        @keyframes neon-blink {
+            0% { filter: var(--glow-filter); opacity: 0.8; }
+            100% { filter: var(--glow-filter); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="theme-day mood-energetic">
+    <div class="container">
+        <!-- HEADER: Первая смысловая секция -->
+        <header>
+            <div class="header-content">
+                <a href="#" class="logo">Aztex</a>
+                <nav>
+                    <!-- Интерактивный элемент 1: Переключатель Времени Суток -->
+                    <div class="theme-control" id="time-switcher">
+                        <button data-theme="morning" title="Утро"><i class="fas fa-sun"></i> Утро</button>
+                        <button data-theme="day" title="День"><i class="fas fa-cloud-sun"></i> День</button>
+                        <button data-theme="evening" title="Вечер"><i class="fas fa-cloud-moon"></i> Вечер</button>
+                        <button data-theme="night" title="Ночь"><i class="fas fa-moon"></i> Ночь</button>
+                    </div>
+
+                    <!-- Интерактивный элемент 2: Переключатель Настроения -->
+                    <div class="theme-control" id="mood-switcher">
+                        <button data-mood="peaceful" title="Умиротворённый"><i class="fas fa-leaf"></i></button>
+                        <button data-mood="energetic" title="Энергичный"><i class="fas fa-bolt"></i></button>
+                        <button data-mood="mysterious" title="Загадочный"><i class="fas fa-hat-wizard"></i></button>
+                    </div>
+                </nav>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main>
+            <!-- Секция 1: Услуги и Меню -->
+            <section id="services">
+                <h2>Наши Предложения</h2>
+                <div class="services-grid">
+                    <div class="service-card">
+                        <i class="fas fa-desktop"></i>
+                        <h3>Инфа о железе</h3>
+                        <p><strong>Main Zone:</strong> Процессоры Intel Core i5 12400F, видеокарты RTX 2060/3050, 2К 240Гц мониторы. </p>
+                        <p><strong>VIP Zone:</strong> Процессоры Intel Core i5 13400F, видеокарты RTX 4060 ti, 2К 240Гц мониторы.</p>
+                        <p>Топовая периферия HyperX, Logitech G502 и кресла Aerocool Aztex.</p>
+                    </div>
+
+                    <!-- SERVICE CARD WITH GEMINI INTEGRATION -->
+                    <div class="service-card" id="barista-card">
+                        <i class="fas fa-coffee"></i>
+                        <h3>Меню Бара</h3>
+                        <p>От бодрящего утреннего кофе до расслабляющих вечерних коктейлей, шотов и закусок.</p>
+
+                        <!-- Кнопка вызова Gemini API -->
+                        <button class="btn btn-gemini" onclick="generateRecommendation()">
+                            ✨ Рекомендация от Бариста-AI
+                        </button>
+                        <div id="ai-recommendation" class="ai-response-container" style="text-align: center;">
+                            <!-- Рекомендация от AI появится здесь -->
+                            <small>Нажмите кнопку для получения рекомендации!</small>
+                        </div>
+                    </div>
+                    <!-- END GEMINI INTEGRATION -->
+
+                    <div class="service-card">
+                        <i class="fas fa-laptop-code"></i>
+                        <h3>Чил-Зона</h3>
+                        <p>Тихая зона с быстрым Wi-Fi и удобными рабочими местами для нариков и кайфариков.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Секция 2: Тарифы (Прайс-лист) -->
+            <section id="pricing">
+                <h2>Наши Тарифы</h2>
+                <div class="pricing-grid">
+                    <!-- Тариф MAIN ZONE -->
+                    <div class="price-card">
+                        <h3>Main Zone</h3>
+                        <p>Будни (ПН-ЧТ) / Выходные (ПТ-ВС)</p>
+                        <ul>
+                            <li>1 час <span class="price-value">500 / 600</span></li>
+                            <li>Утро 5H (09:00-12:00 Flex) <span class="price-value">1000 / 1200</span></li>
+                            <li>Тариф 2 + 2 Flex <span class="price-value">1000 / 1200</span></li>
+                            <li>Тариф 3 + 3 Flex <span class="price-value">1500 / 1800</span></li>
+                            <li>Ночь Тариф 10H (23:00-09:00 Fix) <span class="price-value">1500 / 1800</span></li>
+                            <li>Late Night 8H (01:00 - 09:00 Fix) <span class="price-value">1200 / 1500</span></li>
+                        </ul>
+                    </div>
+
+                    <!-- Тариф VIP ZONE -->
+                    <div class="price-card">
+                        <h3>VIP Zone</h3>
+                        <p>Будни (ПН-ЧТ) / Выходные (ПТ-ВС)</p>
+                        <ul>
+                            <li>1 час <span class="price-value">1000 / 1200</span></li>
+                            <li>Утро 5H (09:00-12:00 Flex) <span class="price-value">2000 / 2400</span></li>
+                            <li>Тариф 2 + 2 Flex <span class="price-value">2000 / 2400</span></li>
+                            <li>Тариф 3 + 3 Flex <span class="price-value">3000 / 3600</span></li>
+                            <li>Ночь Тариф 10H (23:00-09:00 Fix) <span class="price-value">2500 / 2900</span></li>
+                            <li>Late Night 8H (01:00 - 09:00 Fix) <span class="price-value">2000 / 2300</span></li>
+                        </ul>
+                    </div>
+
+                    <!-- Тариф VIP SOLO -->
+                    <div class="price-card">
+                        <h3>VIP Solo (Спальное место)</h3>
+                        <p>Вечерние тарифы (Все дни ПН-ВС)</p>
+                        <ul>
+                            <li>1 час <span class="price-value">1500</span></li>
+                            <li>Тариф 2 + 1 <span class="price-value">3000</span></li>
+                            <li>Тариф 3 + 2 <span class="price-value">4500</span></li>
+                            <li>Тариф 24 часа <span class="price-value">12000</span></li>
+                            <li>Тариф 72 часа <span class="price-value">30000</span></li>
+                            <li>Тариф 168 часов <span class="price-value">60000</span></li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Тариф PS 5 MAIN -->
+                    <div class="price-card">
+                        <h3>PS 5 Main</h3>
+                        <p>Тарифы на аренду консоли</p>
+                        <ul>
+                            <li>1 час <span class="price-value">700</span></li>
+                            <li>Тариф 2 + 1 <span class="price-value">1400</span></li>
+                            <li>Тариф 3 + 2 <span class="price-value">2100</span></li>
+                            <li style="border-bottom: none; font-weight: 700;">Бонусная система:</li>
+                            <li>Пополнение 3000₸ = 1000 бонусов</li>
+                            <li>Пополнение 5000₸ = 2000 бонусов</li>
+                            <li>Пополнение 10000₸ = 5000 бонусов</li>
+                            <li>Пополнение 20000₸ = 12500 бонусов</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Секция 3: Контакты/О нас -->
+            <section id="contact">
+                <h2>Где Нас Найти?</h2>
+                <p>Мы открыты круглосуточно, меняясь вместе с вами.</p>
+                <p>Адрес: <strong>Жунисова 8/8, цокольный этаж.</strong></p>
+                <p>WhatsApp: <strong>+7 707 630 5112</strong></p>
+                <a href="#" class="btn btn-secondary" onclick="showModal(event)">Заюзить пространство</a>
+            </section>
+        </main>
+
+        <!-- FOOTER -->
+        <footer>
+            <p>&copy; 2025 Aztex. Все права защищены так что не кипишуй.</p>
+        </footer>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО (Интерактивный элемент) -->
+    <div id="booking-modal" style="
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        backdrop-filter: blur(5px);
+        ">
+        <div style="
+            background: var(--color-bg);
+            color: var(--color-text);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px var(--color-shadow);
+            max-width: 400px;
+            text-align: center;
+            position: relative;
+            transition: all var(--transition-speed);
+            ">
+            <button onclick="closeModal()" style="
+                position: absolute; top: 10px; right: 10px;
+                background: none; border: none; font-size: 1.5rem;
+                color: var(--color-text); cursor: pointer;
+                transition: color 0.2s;
+                ">&times;</button>
+            <h2>Бронирование</h2>
+            <p>Ваша заявка на бронь отправлена! Администратор встретит вас с ярким шапалаком.</p>
+            <p style="margin-top: 15px;">Мы ценим ваш кайф к Aztex!</p>
+            <button class="btn" onclick="closeModal()">Закрыть</button>
+        </div>
+    </div>
+
+    <script>
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeTheme();
+            setupTimeSwitcher();
+            setupMoodSwitcher();
+            // Устанавливаем начальное настроение по умолчанию (например, "Энергичный")
+            setMoodTheme('energetic');
+        });
+
+        const body = document.body;
+        const timeSwitcher = document.getElementById('time-switcher');
+        const moodSwitcher = document.getElementById('mood-switcher');
+        
+        const themes = {
+            morning: 'Утро',
+            day: 'День',
+            evening: 'Вечер',
+            night: 'Ночь'
+        };
+
+        const moods = {
+            peaceful: 'Умиротворённый',
+            energetic: 'Энергичный',
+            mysterious: 'Загадочный'
+        };
+
+        // --- GEMINI API INTEGRATION ---
+        const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=";
+        const apiKey = ""; // API ключ будет предоставлен средой
+
+        /**
+         * Утилита для выполнения fetch-запросов с экспоненциальным отступом и повтором.
+         */
+        async function fetchWithRetry(url, options, maxRetries = 3) {
+            // ИСПРАВЛЕНИЕ ДЛЯ ДИАГНОСТИКИ: Проверка, если ключ API отсутствует в URL
+            const isKeyMissing = url === API_URL;
+            if (isKeyMissing) {
+                console.warn("ПРЕДУПРЕЖДЕНИЕ: Ключ API пуст. Если вы не находитесь в поддерживаемой среде, ожидается ошибка 401.");
+            }
+
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+
+                    if (response.status === 401) {
+                        // КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: 401 - это неустранимая ошибка, не нужно повторять.
+                        throw new Error("401 Unauthorized. Проверьте API Key. Повторы прекращены.");
+                    }
+
+                    if (!response.ok) {
+                        // Проверяем 400, чтобы дать более конкретное сообщение об ошибке ключа
+                        if (response.status === 400 && (await response.clone().json()).error?.message?.includes("API key")) {
+                            throw new Error("API Key Missing or Invalid."); 
+                        }
+                        // Для других ошибок, которые могут быть временными (например, 5xx)
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response;
+                } catch (error) {
+                    console.error(`Attempt ${i + 1} failed:`, error);
+                    // Если это последняя попытка или 401/API Key ошибка, выбрасываем ее.
+                    if (i === maxRetries - 1 || error.message.includes("401 Unauthorized") || error.message.includes("API Key Missing")) {
+                        throw error;
+                    }
+                    const delay = Math.pow(2, i) * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+
+        /**
+         * Генерирует рекомендацию напитка/закуски от AI на основе текущей темы и настроения.
+         */
+        async function generateRecommendation() {
+            const recommendationDiv = document.getElementById('ai-recommendation');
+            // Находим активные классы темы и настроения
+            const themeClass = [...body.classList].find(c => c.startsWith('theme-'));
+            const moodClass = [...body.classList].find(c => c.startsWith('mood-'));
+
+            if (!themeClass || !moodClass) {
+                recommendationDiv.innerHTML = '<p>Ошибка: Не удалось определить тему или настроение.</p>';
+                return;
+            }
+
+            const timeThemeKey = themeClass.replace('theme-', '');
+            const moodThemeKey = moodClass.replace('mood-', '');
+            
+            const timeTheme = themes[timeThemeKey] || 'Неизвестная Тема';
+            const moodTheme = moods[moodThemeKey] || 'Неизвестное Настроение';
+
+            // Устанавливаем системный промпт для роли
+            const systemPrompt = "Ты — дружелюбный и креативный AI-бариста кафе 'Aztex'. Твоя задача — предложить одну идеальную рекомендацию напитка (например, 'Капучино') или закуски (например, 'Круассан с миндалём') из нашего меню. Рекомендация должна идеально соответствовать текущему времени суток и настроению. Ответ должен быть строго в формате JSON.";
+
+            // Запрос пользователя
+            const userQuery = `Сейчас время суток: ${timeTheme}, и настроение: ${moodTheme}. Дай лучшую рекомендацию.`;
+
+            // Схема для гарантированного JSON-ответа
+            const responseSchema = {
+                type: "OBJECT",
+                properties: {
+                    "title": { 
+                        "type": "STRING", 
+                        "description": "Краткое и привлекательное название рекомендованного напитка или блюда (например, 'Неоновый Смузи')." 
+                    },
+                    "description": { 
+                        "type": "STRING", 
+                        "description": "Краткое описание (1-2 предложения), почему это идеально подходит под текущее настроение и время, в дружелюбном стиле." 
+                    }
+                },
+                propertyOrdering: ["title", "description"]
+            };
+
+            // Показываем индикатор загрузки
+            recommendationDiv.innerHTML = '<div style="text-align: center;"><span class="loading-indicator"></span> AI думает...</div>';
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                tools: [{ "google_search": {} }], // Используем grounding для актуальности и качества ответа
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: responseSchema
+                }
+            };
+
+            try {
+                const response = await fetchWithRetry(API_URL + apiKey, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (jsonText) {
+                    try {
+                        const recommendation = JSON.parse(jsonText);
+                        // Форматируем структурированный ответ
+                        recommendationDiv.innerHTML = `
+                            <i class="fas fa-mug-hot" style="color: var(--color-accent); margin-right: 5px;"></i>
+                            <h4>${recommendation.title || 'Рекомендация'}</h4>
+                            <p>${recommendation.description || 'Описание отсутствует.'}</p>
+                        `;
+                    } catch (e) {
+                        console.error('JSON Parsing Error:', e);
+                        recommendationDiv.innerHTML = `<p style="color: red;">Ошибка: AI вернул неверный формат. Пожалуйста, попробуйте еще раз.</p>`;
+                    }
+                } else {
+                    // Обработка случая, когда API вернул пустой ответ
+                    const error = result.candidates?.[0]?.finishReason;
+                    console.error('API returned no content. Reason:', error);
+                    recommendationDiv.innerHTML = `<p style="color: red;">Извините, AI-бариста не смог придумать рекомендацию. (Причина: ${error || 'Нет ответа'})</p>`;
+                }
+
+            } catch (error) {
+                console.error('Gemini API Error:', error);
+                // Более дружелюбное сообщение об ошибке, включая текст из ошибки fetchWithRetry
+                recommendationDiv.innerHTML = `<p style="color: red;">Ошибка подключения к AI-бариста: ${error.message}. Пожалуйста, проверьте API ключ или попробуйте позже.</p>`;
+            }
+        }
+        // --- END GEMINI API INTEGRATION ---
+
+
+        /**
+         * Устанавливает тему времени суток, обновляет класс body и состояние кнопок.
+         * @param {string} themeName - 'morning', 'day', 'evening', 'night'
+         */
+        function setTimeTheme(themeName) {
+            // Удаляем старые классы времени и добавляем новый
+            Object.keys(themes).forEach(t => body.classList.remove(`theme-${t}`));
+            body.classList.add(`theme-${themeName}`);
+
+            // Обновляем активную кнопку
+            timeSwitcher.querySelectorAll('button').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.theme === themeName);
+            });
+            console.log(`Тема времени суток установлена: ${themes[themeName]}`);
+        }
+
+        /**
+         * Устанавливает тему настроения, обновляет класс body и состояние кнопок.
+         * @param {string} moodName - 'peaceful', 'energetic', 'mysterious'
+         */
+        function setMoodTheme(moodName) {
+            // Удаляем старые классы настроения и добавляем новый
+            Object.keys(moods).forEach(m => body.classList.remove(`mood-${m}`));
+            body.classList.add(`mood-${moodName}`);
+
+            // Обновляем активную кнопку
+            moodSwitcher.querySelectorAll('button').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mood === moodName);
+            });
+            console.log(`Тема настроения установлена: ${moods[moodName]}`);
+        }
+
+        /**
+         * Определяет текущее время и устанавливает соответствующую тему.
+         * Также проверяет системную тему для начальной настройки.
+         */
+        function initializeTheme() {
+            // 1. Проверяем системную цветовую схему (дополнительное требование)
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                // Если системная тема тёмная, по умолчанию ставим Ночь, если не Утро/День
+                const hour = new Date().getHours();
+                if (hour < 6 || hour >= 18) {
+                    setTimeTheme('night');
+                    return;
+                }
+            }
+
+            // 2. Устанавливаем тему по времени суток устройства
+            const hour = new Date().getHours();
+            let theme;
+
+            if (hour >= 6 && hour < 12) {
+                theme = 'morning'; // 06:00 - 11:59
+            } else if (hour >= 12 && hour < 18) {
+                theme = 'day'; // 12:00 - 17:59
+            } else if (hour >= 18 && hour < 22) {
+                theme = 'evening'; // 18:00 - 21:59
+            } else {
+                theme = 'night'; // 22:00 - 05:59
+            }
+            setTimeTheme(theme);
+        }
+
+        /**
+         * Настраивает обработчики событий для переключателя времени суток.
+         */
+        function setupTimeSwitcher() {
+            timeSwitcher.addEventListener('click', (event) => {
+                const theme = event.target.closest('button')?.dataset.theme;
+                if (theme) {
+                    setTimeTheme(theme);
+                }
+            });
+        }
+
+        /**
+         * Настраивает обработчики событий для переключателя настроения.
+         */
+        function setupMoodSwitcher() {
+            moodSwitcher.addEventListener('click', (event) => {
+                const mood = event.target.closest('button')?.dataset.mood;
+                if (mood) {
+                    setMoodTheme(mood);
+                }
+            });
+        }
+
+        /**
+         * Показывает модальное окно.
+         */
+        function showModal(event) {
+            event.preventDefault(); // Предотвращаем переход по ссылке
+            document.getElementById('booking-modal').style.display = 'flex';
+        }
+
+        /**
+         * Скрывает модальное окно.
+         */
+        function closeModal() {
+            document.getElementById('booking-modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
